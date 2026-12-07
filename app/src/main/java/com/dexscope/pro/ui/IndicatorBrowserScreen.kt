@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dexscope.pro.core.indicators.IndicatorKind
+import com.dexscope.pro.core.indicators.IndicatorExplanationEngine
 import com.dexscope.pro.core.indicators.IndicatorRecord
 import com.dexscope.pro.core.indicators.IndicatorViewModel
 
@@ -91,11 +92,17 @@ private fun IndicatorCard(record: IndicatorRecord, onClick: () -> Unit) {
 
 @Composable
 private fun IndicatorDetailCard(record: IndicatorRecord) {
+    val explanation = IndicatorExplanationEngine.explain(record)
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF19304A)), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("تفاصيل المؤشر", color = Cyan, fontWeight = FontWeight.Bold)
             Text(record.value, color = Color.White, fontSize = 14.sp)
             Text("النوع: ${record.kind.label}  ·  الخطورة: ${record.severity.label}", color = Color(0xFFBDEFF4), fontSize = 12.sp)
+            Text("ماذا يعني؟", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(explanation.meaning, color = Color.White, fontSize = 12.sp, lineHeight = 18.sp)
+            Text("درجة المخاطر التقديرية: ${explanation.riskScore}/100", color = if (explanation.riskScore >= 60) High else Color(0xFFFFD166), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text("ماذا أفحص بعد ذلك؟", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(explanation.recommendation, color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
             Text("الارتباطات", color = Muted, fontSize = 11.sp)
             record.locations.forEach { location ->
                 Text("${location.dexFile} › ${location.className}.${location.methodName}()", color = Color.White, fontSize = 11.sp)
