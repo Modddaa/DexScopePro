@@ -33,3 +33,7 @@ app/build/outputs/apk/release/app-release-unsigned.apk
 ## ملاحظة البيئة
 
 لم يتم تنفيذ Build فعلي داخل بيئة العمل الحالية لعدم توفر Android SDK وGradle. المشروع جاهز للمزامنة والبناء في Android Studio، ويجب تنفيذ الاختبارات والتوقيع هناك.
+
+## آخر بناء مستقر
+
+آخر بناء ناجح عبر GitHub Actions هو workflow `47944520769`، ويشمل اختبارات JVM وبناء Release APK ورفع الناتج كـ Artifact. الناتج الحالي غير موقّع لعدم وجود Keystore في أسرار GitHub.

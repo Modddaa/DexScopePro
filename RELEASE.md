@@ -39,3 +39,15 @@ app/build/outputs/apk/release/app-release.apk
 ## Signing
 
 لا يحتوي المستودع على مفتاح توقيع. استخدم keystore خاصًا خارج المستودع، وأضف signingConfig محليًا أو عبر أسرار GitHub Actions. لا تضع كلمات مرور التوقيع داخل Git.
+
+## نتيجة بناء GitHub Actions — 2026-12-08
+
+تم بنجاح تشغيل workflow رقم `47944520769` على الفرع `main`:
+
+- اختبارات JVM: ناجحة.
+- بناء Release APK: ناجح.
+- Artifact: `DexScopePro-release-9`.
+- الناتج: `DexScopePro-71f8b41-unsigned.apk`.
+- الحالة: APK Release غير موقّع، لأن أسرار Keystore غير مضافة إلى مستودع GitHub.
+
+لتوقيع الإصدار النهائي، أضف أسرار `ANDROID_KEYSTORE_BASE64` و`ANDROID_STORE_PASSWORD` و`ANDROID_KEY_ALIAS` و`ANDROID_KEY_PASSWORD` إلى إعدادات المستودع، ثم أعد تشغيل workflow.
