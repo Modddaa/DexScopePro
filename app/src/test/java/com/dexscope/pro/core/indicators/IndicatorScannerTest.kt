@@ -10,9 +10,25 @@ import org.junit.Test
 class IndicatorScannerTest {
     @Test
     fun detectsUrlIpApiAndSecretAndKeepsLocation() {
-        val modules = listOf(DexModule("classes.dex", listOf(SmaliClassNode("Ldemo/Api;", "Api", listOf(
-            SmaliMethodNode("request(Ljava/lang/String;)Lokhttp3/Call;", "request", 4, "https://example.com 10.0.0.1 api_key")
-        ))))
+        val modules = listOf(
+            DexModule(
+                "classes.dex",
+                listOf(
+                    SmaliClassNode(
+                        "Ldemo/Api;",
+                        "Api",
+                        listOf(
+                            SmaliMethodNode(
+                                "request(Ljava/lang/String;)Lokhttp3/Call;",
+                                "request",
+                                4,
+                                "https://example.com 10.0.0.1 api_key"
+                            )
+                        )
+                    )
+                )
+            )
+        )
         val results = IndicatorScanner.scan(modules)
         assertTrue(results.any { it.kind == IndicatorKind.URL && it.value == "https://example.com" })
         assertTrue(results.any { it.kind == IndicatorKind.IP && it.value == "10.0.0.1" })
