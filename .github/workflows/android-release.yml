@@ -29,11 +29,9 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: gradle
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses > /dev/null || true
-      - name: Install Android SDK packages
+      - name: Install required Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-${ANDROID_API}" "build-tools;${BUILD_TOOLS}"
       - name: Run JVM tests
         run: ./gradlew --no-daemon test
@@ -51,11 +49,9 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: gradle
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses > /dev/null || true
-      - name: Install Android SDK packages
+      - name: Install required Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-${ANDROID_API}" "build-tools;${BUILD_TOOLS}"
       - name: Restore signing keystore
         env:
