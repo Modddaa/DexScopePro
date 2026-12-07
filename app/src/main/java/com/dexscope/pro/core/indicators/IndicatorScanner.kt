@@ -14,7 +14,7 @@ object IndicatorScanner {
         val found = linkedMapOf<String, MutableIndicator>()
         modules.forEach { module -> module.classes.forEach { klass ->
             klass.methods.forEach { method ->
-                val haystack = "${klass.descriptor} ${method.signature}"
+                val haystack = "${klass.descriptor} ${method.signature} ${method.source}"
                 addMatches(found, urlRegex, haystack, IndicatorKind.URL, Severity.MEDIUM, module.name, klass.simpleName, method.name)
                 addMatches(found, ipRegex, haystack, IndicatorKind.IP, Severity.MEDIUM, module.name, klass.simpleName, method.name)
                 addMatches(found, permissionRegex, haystack, IndicatorKind.PERMISSION, Severity.HIGH, module.name, klass.simpleName, method.name)

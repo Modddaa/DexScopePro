@@ -15,7 +15,8 @@ object SmaliParser {
         val lines = file.readLines()
         val descriptor = lines.firstNotNullOfOrNull { classPattern.find(it)?.groupValues?.get(1)?.let { value -> "L$value;" } } ?: return null
         val methods = lines.mapIndexedNotNull { index, line ->
-            methodPattern.find(line)?.groupValues?.get(1)?.let { signature ->
+            methodPattern.find(line)?.groupValues?.get(1)?.let { declaration ->
+                val signature = declaration.trim().substringAfterLast(' ')
                 val end = lines.drop(index + 1).indexOfFirst { it.trim() == ".end method" }.let { if (it < 0) lines.lastIndex else index + it + 1 }
                 SmaliMethodNode(signature, signature.substringBefore('('), end - index + 1, lines.subList(index, end + 1).joinToString("\\n"))
             }
