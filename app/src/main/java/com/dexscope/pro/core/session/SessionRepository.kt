@@ -40,6 +40,12 @@ object SessionRepository {
 
     fun list(context: Context): List<File> = File(context.filesDir, "sessions").listFiles()?.filter { it.isDirectory }?.sortedDescending() ?: emptyList()
 
+    fun reportFile(session: File, extension: String): File? {
+        val normalized = extension.trim().removePrefix(".")
+        if (normalized !in setOf("json", "html")) return null
+        return File(session, "report.$normalized").takeIf { it.isFile }
+    }
+
     private fun renderHtml(id: String, summary: PackageSummary, indicators: List<IndicatorRecord>): String {
         val rows = indicators.joinToString("\n") { item ->
             val locations = item.locations.joinToString("<br>") { escape("${it.dexFile} › ${it.className}.${it.methodName}()") }
