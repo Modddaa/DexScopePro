@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dexscope.pro.core.analysis.AnalysisState
 import com.dexscope.pro.core.analysis.AnalysisViewModel
@@ -68,6 +70,7 @@ import com.dexscope.pro.core.session.SessionShare
 import com.dexscope.pro.ui.IndicatorBrowserScreen
 import com.dexscope.pro.ui.SmaliBrowserScreen
 import com.dexscope.pro.ui.theme.DexScopeTheme
+import kotlinx.coroutines.delay
 
 private val Navy = Color(0xFF0B1020)
 private val Panel = Color(0xFF151D32)
@@ -85,6 +88,12 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DexScopeApp() {
+    var showSplash by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { delay(1200); showSplash = false }
+    if (showSplash) {
+        SplashScreen()
+        return
+    }
     var selectedTab by remember { mutableStateOf(0) }
     val context = LocalContext.current
     val analysisViewModel: AnalysisViewModel = viewModel()
@@ -124,6 +133,9 @@ private fun Dashboard(modifier: Modifier = Modifier, state: AnalysisState, onPic
         item { SectionTitle("ملخص الجلسة", "آخر حزمة مفحوصة") }
         item { StatsGrid(state) }
         item { AnalysisStatus(state) }
+        if (state is AnalysisState.Ready) {
+            item { AnalysisSummaryCard(state) }
+        }
         item { SectionTitle("محركات التحليل", "طبقات DexScope Pro") }
         items(analysisEngines) { EngineCard(it) }
         item { Spacer(Modifier.height(10.dp)) }
@@ -136,7 +148,7 @@ private fun HeroCard(onPickFile: () -> Unit) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(58.dp).background(Cyan.copy(alpha = .15f), RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
-                    Text("狐", color = Cyan, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Image(painterResource(com.dexscope.pro.R.drawable.dexscope_logo), "شعار DexScope Pro", modifier = Modifier.size(58.dp))
                 }
                 Spacer(Modifier.size(14.dp))
                 Column {
@@ -157,10 +169,11 @@ private fun HeroCard(onPickFile: () -> Unit) {
 @Composable
 private fun StatsGrid(state: AnalysisState) {
     val summary = (state as? AnalysisState.Ready)?.summary
+    val ready = state as? AnalysisState.Ready
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         StatCard("DEX", "${summary?.dexFiles?.size ?: 0}", Cyan, Modifier.weight(1f))
         StatCard("Classes", "${summary?.classes ?: 0}", Amber, Modifier.weight(1f))
-        StatCard("مؤشرات", "${summary?.indicators?.size ?: 0}", Color(0xFFB79CFF), Modifier.weight(1f))
+        StatCard("مؤشرات", "${ready?.indicators?.size ?: 0}", Color(0xFFB79CFF), Modifier.weight(1f))
     }
 }
 
@@ -171,7 +184,32 @@ private fun AnalysisStatus(state: AnalysisState) {
         AnalysisState.Inspecting -> Text("جارٍ فحص الحزمة واستخراج ملفات DEX…", color = Cyan, fontSize = 12.sp)
         is AnalysisState.Error -> Text(state.message, color = Color(0xFFFF7777), fontSize = 12.sp)
         is AnalysisState.Ready -> Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF12352F)), shape = RoundedCornerShape(14.dp)) {
-            Text("تمت قراءة ${state.summary.sourceName} واستخراج ${state.extractedFiles.size} ملف DEX", color = Color(0xFF8FF0BF), modifier = Modifier.padding(14.dp), fontSize = 12.sp)
+            Text("اكتمل التحليل: ${state.summary.sourceName} · ${state.extractedFiles.size} DEX · ${state.indicators.size} مؤشر", color = Color(0xFF8FF0BF), modifier = Modifier.padding(14.dp), fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
+private fun AnalysisSummaryCard(state: AnalysisState.Ready) {
+    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("ملخص التحليل الفعلي", color = Cyan, fontWeight = FontWeight.Bold)
+            Text("مستوى الخطر الأعلى: ${state.overallRisk}/100", color = if (state.overallRisk >= 60) Color(0xFFFF7777) else Amber, fontWeight = FontWeight.Bold)
+            Text("تم ربط النتائج بالكلاسات والدوال ومصدر Smali. افتح تبويب المؤشرات لرؤية السطور ونسخها.", color = Muted, fontSize = 12.sp)
+            state.indicators.take(5).forEach { indicator ->
+                Text("• ${indicator.value} — ${indicator.kind.label} — ${indicator.locations.size} ارتباط", color = Color.White, fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SplashScreen() {
+    Box(Modifier.fillMaxSize().background(Navy), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Image(painterResource(com.dexscope.pro.R.drawable.dexscope_logo), "شعار DexScope Pro", modifier = Modifier.size(220.dp))
+            Text("DexScope Pro", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("APK · DEX · Smali · Analysis", color = Cyan, fontSize = 12.sp)
         }
     }
 }
