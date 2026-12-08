@@ -50,7 +50,8 @@ class AnalysisViewModel(application: Application) : AndroidViewModel(application
             }
             totalClasses = zip.entries().asSequence().count { it.name.endsWith(".class") }
             }
-            val indicators = RealIndicatorPipeline.analyze(source, extracted, sessionDir)
+            val keywords = getApplication<Application>().assets.open("keyword_catalog.txt").bufferedReader().useLines { lines -> lines.toList() }
+            val indicators = RealIndicatorPipeline.analyze(source, extracted, sessionDir, keywords)
             val summary = PackageSummary(
             sourceName = source.name,
             sizeBytes = source.length(),

@@ -25,6 +25,21 @@ object IndicatorScanner {
         return found.values.map { it.toRecord() }
     }
 
+    fun scanKeywords(modules: List<DexModule>, keywords: Collection<String>): List<IndicatorRecord> {
+        val normalized = keywords.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        val found = linkedMapOf<String, MutableIndicator>()
+        modules.forEach { module -> module.classes.forEach { klass -> klass.methods.forEach { method ->
+            method.source.lines().forEachIndexed { index, line ->
+                normalized.filter { keyword -> line.contains(keyword, ignoreCase = false) }.forEach { keyword ->
+                    val key = "${IndicatorKind.KEYWORD.name}:$keyword"
+                    val item = found.getOrPut(key) { MutableIndicator(keyword, IndicatorKind.KEYWORD, Severity.MEDIUM) }
+                    item.locations += IndicatorLocation(module.name, klass.simpleName, method.name, index + 1, line.trim())
+                }
+            }
+        } } }
+        return found.values.map { it.toRecord() }
+    }
+
     fun scanManifestPermissions(permissions: List<String>): List<IndicatorRecord> = permissions.distinct().map {
         IndicatorRecord(it, IndicatorKind.PERMISSION, Severity.HIGH)
     }

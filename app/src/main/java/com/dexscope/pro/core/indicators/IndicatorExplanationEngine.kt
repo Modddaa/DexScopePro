@@ -42,6 +42,12 @@ object IndicatorExplanationEngine {
                 "تحقق هل هي قيمة حقيقية أم اسم متغير، وابحث عن استخدامها في الشبكة أو التخزين.",
                 70
             )
+            IndicatorKind.KEYWORD -> IndicatorExplanation(
+                "كلمة مفتاحية مطابقة",
+                "تم العثور على هذه الكلمة حرفيًا داخل مصدر Smali المفكوك من ملف APK.",
+                "افتح الكلاس والدالة واقرأ السطر المحيط بها لتحديد هل هي حالة شراء أو صلاحية أو منطق فتح ميزة.",
+                50
+            )
         }
         val locationBoost = when {
             record.locations.size >= 5 -> 15

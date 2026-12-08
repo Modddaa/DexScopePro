@@ -29,7 +29,10 @@ object SessionRepository {
             put("indicators", JSONArray().apply { indicators.forEach { item ->
                 put(JSONObject().apply {
                     put("value", item.value); put("kind", item.kind.name); put("severity", item.severity.name)
-                    put("locations", JSONArray().apply { item.locations.forEach { location -> put(JSONObject().put("dexFile", location.dexFile).put("className", location.className).put("methodName", location.methodName)) } })
+                    put("locations", JSONArray().apply { item.locations.forEach { location -> put(JSONObject().apply {
+                        put("dexFile", location.dexFile); put("className", location.className); put("methodName", location.methodName)
+                        location.lineNumber?.let { put("lineNumber", it) }; location.lineText?.let { put("lineText", it) }
+                    }) } })
                 })
             } })
         }

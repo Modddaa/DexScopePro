@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -35,6 +36,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dexscope.pro.core.indicators.IndicatorKind
 import com.dexscope.pro.core.indicators.IndicatorExplanationEngine
@@ -60,7 +63,7 @@ fun IndicatorBrowserScreen(modifier: Modifier = Modifier, viewModel: IndicatorVi
             OutlinedTextField(value = query, onValueChange = viewModel::setQuery, modifier = Modifier.fillMaxWidth(), placeholder = { Text("ابحث في المؤشرات والمواقع") }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true, shape = RoundedCornerShape(14.dp))
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = kind == null, onClick = { viewModel.setKind(null) }, label = { Text("الكل") })
-                IndicatorKind.entries.take(4).forEach { option -> FilterChip(selected = kind == option, onClick = { viewModel.setKind(if (kind == option) null else option) }, label = { Text(option.label) }) }
+                IndicatorKind.entries.forEach { option -> FilterChip(selected = kind == option, onClick = { viewModel.setKind(if (kind == option) null else option) }, label = { Text(option.label) }) }
             }
         }
         item { Text("${records.size} نتائج مرتبطة", color = Cyan, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) }
@@ -93,10 +96,12 @@ private fun IndicatorCard(record: IndicatorRecord, onClick: () -> Unit) {
 @Composable
 private fun IndicatorDetailCard(record: IndicatorRecord) {
     val explanation = IndicatorExplanationEngine.explain(record)
+    val clipboard = LocalClipboardManager.current
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF19304A)), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("تفاصيل المؤشر", color = Cyan, fontWeight = FontWeight.Bold)
             Text(record.value, color = Color.White, fontSize = 14.sp)
+            Button(onClick = { clipboard.setText(AnnotatedString(record.value)) }) { Text("نسخ القيمة") }
             Text("النوع: ${record.kind.label}  ·  الخطورة: ${record.severity.label}", color = Color(0xFFBDEFF4), fontSize = 12.sp)
             Text("ماذا يعني؟", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
             Text(explanation.meaning, color = Color.White, fontSize = 12.sp, lineHeight = 18.sp)
@@ -105,7 +110,11 @@ private fun IndicatorDetailCard(record: IndicatorRecord) {
             Text(explanation.recommendation, color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
             Text("الارتباطات", color = Muted, fontSize = 11.sp)
             record.locations.forEach { location ->
-                Text("${location.dexFile} › ${location.className}.${location.methodName}()", color = Color.White, fontSize = 11.sp)
+                Text("${location.dexFile} › ${location.className}.${location.methodName}()${location.lineNumber?.let { " — سطر $it" } ?: ""}", color = Color.White, fontSize = 11.sp)
+                location.lineText?.let { sourceLine ->
+                    Text(sourceLine, color = Color(0xFFFFD166), fontSize = 10.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                    Button(onClick = { clipboard.setText(AnnotatedString(sourceLine)) }) { Text("نسخ سطر Smali") }
+                }
             }
         }
     }

@@ -7,9 +7,9 @@ import java.io.File
 
 /** يربط مراحل: DEX -> Baksmali -> SmaliParser -> IndicatorScanner -> Manifest. */
 object RealIndicatorPipeline {
-    fun analyze(packageFile: File, dexFiles: List<File>, sessionDir: File): List<IndicatorRecord> {
+    fun analyze(packageFile: File, dexFiles: List<File>, sessionDir: File, keywords: Collection<String> = emptyList()): List<IndicatorRecord> {
         val modules = dexFiles.mapNotNull { dex -> disassemble(dex, File(sessionDir, "smali/${dex.nameWithoutExtension}")) }
-        val codeIndicators = IndicatorScanner.scan(modules)
+        val codeIndicators = IndicatorScanner.scan(modules) + IndicatorScanner.scanKeywords(modules, keywords)
         val manifestIndicators = ManifestPermissionReader.readFromPackage(packageFile).let(IndicatorScanner::scanManifestPermissions)
         return (codeIndicators + manifestIndicators).mergeLocations()
     }
